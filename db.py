@@ -42,6 +42,20 @@ def execute_query(query, params=None, fetch=None):
         conn.close()
 
 def init_db():
+    # Check if a core table like 'users' already exists to prevent duplicate execution errors
+    try:
+        table_check = execute_query("""
+            SELECT EXISTS (
+                SELECT FROM information_schema.tables 
+                WHERE table_schema = 'public' 
+                  AND table_name = 'users'
+            );
+        """, fetch='one')
+        if table_check and table_check['exists']:
+            return # Already initialized!
+    except Exception:
+        pass
+
     schema_path = os.path.join(os.path.dirname(__file__), 'schema.sql')
     if not os.path.exists(schema_path):
         raise FileNotFoundError(f"schema.sql not found at {schema_path}")

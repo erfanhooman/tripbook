@@ -902,13 +902,12 @@ def admin_table_delete(table_name):
     return redirect(url_for('admin_table', table_name=table_name))
 
 
+# Initialize and seed database if it doesn't exist
+try:
+    init_db()
+    seed_db()
+except Exception as e:
+    print(f"Startup DB Error: {e}")
 
 if __name__ == '__main__':
-    # Initialize and seed before running locally
-    try:
-        init_db()
-        seed_db()
-    except Exception as e:
-        print(f"Pre-run DB Error: {e}")
-        
     app.run(host='0.0.0.0', port=5001, debug=True)
