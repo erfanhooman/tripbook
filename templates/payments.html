@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}پرداخت‌ها - TripBook{% endblock %}
+
+{% block page_title %}پرداخت‌ها{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>تاریخچه پرداخت‌ها</h2>
+</div>
+
+<section class="section">
+    {% if payments %}
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: right;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border-color); height: 45px;">
+                        <th>شناسه پرداخت</th>
+                        <th>شناسه رزرو</th>
+                        <th>سفر</th>
+                        <th>روش پرداخت</th>
+                        <th>مبلغ پرداخت شده</th>
+                        <th>تاریخ پرداخت</th>
+                        <th>وضعیت تراکنش</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pay in payments %}
+                        <tr style="border-bottom: 1px solid var(--border-color); height: 60px;">
+                            <td>#{{ pay.payment_id }}</td>
+                            <td>#{{ pay.reservation_id }}</td>
+                            <td>
+                                <strong style="display: block;">{{ pay.origin_city_name }} ← {{ pay.destination_city_name }}</strong>
+                                <span style="font-size: 12px; color: var(--text-muted);">{{ pay.company_name }}</span>
+                            </td>
+                            <td>
+                                {% if pay.payment_method == 'Wallet' %}
+                                    کیف پول الکترونیک
+                                {% else %}
+                                    درگاه بانکی
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: bold; color: var(--primary-color);">{{ "{:,.0f}".format(pay.amount) }} تومان</td>
+                            <td>{{ pay.payment_datetime.strftime('%Y/%m/%d - %H:%M') }}</td>
+                            <td>
+                                <span style="padding: 4px 10px; border-radius: 20px; background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; font-size: 13px; font-weight: bold;">موفق</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-result" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            سابقه پرداختی برای حساب کاربری شما ثبت نشده است.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}بلیط‌های من - TripBook{% endblock %}
+
+{% block page_title %}بلیط‌های من{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>بلیط‌های صادر شده</h2>
+</div>
+
+<section class="section">
+    {% if tickets %}
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            {% for ticket in tickets %}
+                <div class="trip-card" style="border: 1px solid var(--border-color); border-right: 5px solid {% if ticket.ticket_status == 'Active' %}var(--primary-color){% else %}#e74c3c{% endif %}; background-color: var(--card-bg); padding: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-radius: 12px;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-weight: 800; font-size: 18px; color: var(--text-color);">{{ ticket.origin_city_name }} ← {{ ticket.destination_city_name }}</span>
+                            <span style="padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; {% if ticket.ticket_status == 'Active' %}background-color: rgba(46, 204, 113, 0.15); color: #2ecc71;{% else %}background-color: rgba(231, 76, 60, 0.15); color: #e74c3c;{% endif %}">
+                                {% if ticket.ticket_status == 'Active' %}فعال{% else %}لغوشده (استرداد){% endif %}
+                            </span>
+                        </div>
+                        <p style="font-size: 14px; color: var(--text-muted); margin: 4px 0;">مسافر: <strong>{{ ticket.passenger_first_name }} {{ ticket.passenger_last_name }}</strong> (کد ملی: {{ ticket.passenger_national_code }})</p>
+                        <p style="font-size: 14px; color: var(--text-muted); margin: 4px 0;">شرکت: {{ ticket.company_name }} | وسیله: {{ ticket.vehicle_code }} ({{ ticket.vehicle_type }}) | صندلی: <strong style="color: var(--primary-color);">{{ ticket.seat_number }}</strong></p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0;">حرکت: {{ ticket.departure_datetime.strftime('%Y/%m/%d - %H:%M') }}</p>
+                    </div>
+
+                    <div style="text-align: left; min-width: 150px; border-right: 1px dashed var(--border-color); padding-right: 20px; margin-right: 20px;">
+                        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">بارکد بلیط:</div>
+                        <div class="ticket-barcode" style="background-color: #f8fafc; padding: 6px; border: 1px solid #e2e8f0; border-radius: 4px; display: inline-block; font-family: monospace; letter-spacing: 2px; color: #0f172a; font-size: 13px; font-weight: bold; margin-bottom: 8px;">
+                            ||| | |||| | ||| #{{ ticket.ticket_id }}
+                        </div>
+                        <div style="font-size: 14px; font-weight: bold; color: var(--text-color);">بهای نهایی: {{ "{:,.0f}".format(ticket.final_price) }} تومان</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-result" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            شما هیچ بلیط صادرشده‌ای در سیستم ندارید.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

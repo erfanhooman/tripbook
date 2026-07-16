@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}کیف پول - TripBook{% endblock %}
+
+{% block page_title %}کیف پول{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>کیف پول و مدیریت موجودی</h2>
+</div>
+
+<div class="two-column">
+    <!-- Wallet Card and Charge Form -->
+    <section class="section">
+        <h3>موجودی و افزایش اعتبار</h3>
+
+        <div style="background: linear-gradient(135deg, var(--primary-color) 0%, #3b82f6 100%); color: white; border-radius: 16px; padding: 24px; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.15); margin-bottom: 24px; position: relative; overflow: hidden;">
+            <div style="font-size: 14px; opacity: 0.8; margin-bottom: 8px;">موجودی فعلی حساب شما:</div>
+            <div style="font-size: 32px; font-weight: 800; letter-spacing: 0.5px;">{{ "{:,.0f}".format(wallet.balance) }} <span style="font-size: 18px; font-weight: normal; opacity: 0.9;">تومان</span></div>
+            <div style="margin-top: 24px; font-size: 12px; opacity: 0.7; text-align: left; direction: ltr;">ID: TB-WLT-{{ wallet.wallet_id }}</div>
+        </div>
+
+        <h4 style="margin-bottom: 12px;">افزایش اعتبار (شارژ حساب)</h4>
+        <form action="{{ url_for('wallet_deposit') }}" method="POST">
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label>مبلغ شارژ (تومان)</label>
+                <input type="number" name="amount" placeholder="مثال: 500000" min="1000" required style="text-align: left; direction: ltr;">
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label>شماره کارت شبیه‌ساز پرداخت</label>
+                <input type="text" placeholder="6104-3377-****-****" disabled style="text-align: left; direction: ltr; opacity: 0.7;">
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%;">پرداخت و شارژ کیف پول</button>
+        </form>
+    </section>
+
+    <!-- Transaction Ledger -->
+    <section class="section">
+        <h3>سوابق تراکنش‌ها</h3>
+
+        {% if transactions %}
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px; max-height: 400px; overflow-y: auto; padding-left: 5px;">
+                {% for txn in transactions %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; background-color: var(--card-bg);">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                <strong style="color: var(--text-color);">
+                                    {% if txn.transaction_type == 'Deposit' %}
+                                        شارژ حساب (واریز)
+                                    {% elif txn.transaction_type == 'Withdrawal' %}
+                                        خرید بلیط (برداشت)
+                                    {% else %}
+                                        استرداد بلیط (برگشت وجه)
+                                    {% endif %}
+                                </strong>
+                                <span style="font-size: 11px; padding: 2px 6px; border-radius: 10px; {% if txn.transaction_type == 'Deposit' or txn.transaction_type == 'Refund' %}background-color: rgba(46,204,113,0.12); color: #2ecc71;{% else %}background-color: rgba(231,76,60,0.12); color: #e74c3c;{% endif %} font-weight: bold;">
+                                    {% if txn.transaction_type == 'Deposit' or txn.transaction_type == 'Refund' %}+{% else %}-{% endif %}
+                                </span>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-muted); display: block;">شناسه: {{ txn.reference_code }}</span>
+                            <span style="font-size: 12px; color: var(--text-muted); display: block;">{{ txn.transaction_datetime.strftime('%Y/%m/%d - %H:%M') }}</span>
+                        </div>
+                        <div style="font-weight: bold; font-size: 16px; {% if txn.transaction_type == 'Deposit' or txn.transaction_type == 'Refund' %}color: #2ecc71;{% else %}color: #e74c3c;{% endif %}">
+                            {{ "{:,.0f}".format(txn.amount) }} تومان
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-result" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                تراکنشی برای این کیف پول ثبت نشده است.
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

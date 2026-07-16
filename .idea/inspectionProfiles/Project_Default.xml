@@ -1,0 +1,104 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="DuplicatedCode" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="aiofiles" />
+          <option value="amqp" />
+          <option value="annotated-types" />
+          <option value="anyio" />
+          <option value="asgiref" />
+          <option value="async-property" />
+          <option value="attrs" />
+          <option value="billiard" />
+          <option value="celery" />
+          <option value="certifi" />
+          <option value="cffi" />
+          <option value="charset-normalizer" />
+          <option value="click" />
+          <option value="click-didyoumean" />
+          <option value="click-plugins" />
+          <option value="click-repl" />
+          <option value="cron-descriptor" />
+          <option value="cryptography" />
+          <option value="deprecation" />
+          <option value="dj-toml-settings" />
+          <option value="django-celery-beat" />
+          <option value="django-cors-headers" />
+          <option value="django-redis" />
+          <option value="django-timezone-field" />
+          <option value="djangorestframework" />
+          <option value="drf-spectacular" />
+          <option value="drf-yasg" />
+          <option value="gunicorn" />
+          <option value="h11" />
+          <option value="httpcore" />
+          <option value="httpx" />
+          <option value="idna" />
+          <option value="inflection" />
+          <option value="iniconfig" />
+          <option value="jdatetime" />
+          <option value="jsonschema" />
+          <option value="jsonschema-specifications" />
+          <option value="jwcrypto" />
+          <option value="kombu" />
+          <option value="oauthlib" />
+          <option value="packaging" />
+          <option value="pluggy" />
+          <option value="psycopg" />
+          <option value="psycopg2-binary" />
+          <option value="pycparser" />
+          <option value="pycryptodome" />
+          <option value="pydantic" />
+          <option value="pytest" />
+          <option value="pytest-django" />
+          <option value="python-crontab" />
+          <option value="python-dateutil" />
+          <option value="python-decouple" />
+          <option value="python-dotenv" />
+          <option value="pytz" />
+          <option value="redis" />
+          <option value="referencing" />
+          <option value="requests" />
+          <option value="requests-oauthlib" />
+          <option value="requests-toolbelt" />
+          <option value="rpds-py" />
+          <option value="sentry-sdk" />
+          <option value="shellescape" />
+          <option value="six" />
+          <option value="sniffio" />
+          <option value="sqlparse" />
+          <option value="typeguard" />
+          <option value="typing-inspection" />
+          <option value="tzdata" />
+          <option value="uritemplate" />
+          <option value="urllib3" />
+          <option value="uvicorn" />
+          <option value="vine" />
+          <option value="wcwidth" />
+          <option value="whitenoise" />
+          <option value="Django" />
+          <option value="httpx_auth" />
+          <option value="jalali_core" />
+          <option value="Naked" />
+          <option value="prompt_toolkit" />
+          <option value="pydantic_core" />
+          <option value="PyJWT" />
+          <option value="pytest-bdd" />
+          <option value="PyYAML" />
+          <option value="typing_extensions" />
+          <option value="minio" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyStubPackagesAdvertiser" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="djangorestframework" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

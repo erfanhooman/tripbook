@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}پرداخت نهایی - TripBook{% endblock %}
+
+{% block page_title %}پرداخت نهایی{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>پیش‌فاکتور و پرداخت نهایی</h2>
+</div>
+
+<div class="two-column">
+    <!-- Invoice details -->
+    <section class="section">
+        <h3>جزئیات فاکتور رزرو #{{ reservation.reservation_id }}</h3>
+        
+        <div class="trip-card" style="margin-top: 15px; border-color: rgba(79, 70, 229, 0.2); background-color: rgba(79, 70, 229, 0.02);">
+            <div>
+                <h3 style="color: var(--primary-color);">{{ reservation.origin_city_name }} ← {{ reservation.destination_city_name }}</h3>
+                <p>محل سوار شدن: {{ reservation.origin_station_name }}</p>
+                <p>محل پیاده شدن: {{ reservation.destination_station_name }}</p>
+                <p>حرکت: {{ reservation.departure_datetime.strftime('%Y/%m/%d - %H:%M') }}</p>
+                <p>وسیله: {{ reservation.company_name }} | {{ reservation.vehicle_code }} ({{ reservation.vehicle_type }})</p>
+            </div>
+        </div>
+
+        <h4 style="margin: 20px 0 10px 0;">اطلاعات مسافران و صندلی‌ها</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            {% for pass in passengers %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px;">
+                    <div>
+                        <strong style="color: var(--text-color);">{{ pass.first_name }} {{ pass.last_name }}</strong>
+                        <span style="font-size: 13px; color: var(--text-muted); margin-right: 15px;">کد ملی: {{ pass.national_code }}</span>
+                    </div>
+                    <div>
+                        <span style="font-size: 13px; color: var(--text-muted);">شماره صندلی:</span>
+                        <strong style="color: var(--primary-color); margin-right: 5px;">{{ pass.seat_number }}</strong>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Wallet checkout action panel -->
+    <section class="section">
+        <h3>وضعیت پرداخت</h3>
+
+        <div style="margin: 20px 0; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); background-color: var(--bg-color); text-align: center;">
+            <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 5px;">مبلغ قابل پرداخت:</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--primary-color); margin-bottom: 20px;">{{ "{:,.0f}".format(reservation.total_amount) }} تومان</div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color: var(--text-muted); font-size: 14px;">موجودی کیف پول شما:</span>
+                    <strong style="color: var(--text-color);">{{ "{:,.0f}".format(wallet.balance) }} تومان</strong>
+                </div>
+
+                {% if wallet.balance >= reservation.total_amount %}
+                    <div style="padding: 10px; border-radius: 6px; background-color: rgba(46, 204, 113, 0.1); color: #2ecc71; font-size: 13px; font-weight: bold; margin-bottom: 20px; border: 1px solid rgba(46,204,113,0.2);">
+                        موجودی کیف پول شما کافی است.
+                    </div>
+                    
+                    <form action="{{ url_for('checkout_pay', reservation_id=reservation.reservation_id) }}" method="POST">
+                        <button type="submit" class="btn" style="width: 100%; padding: 12px; font-size: 16px;">تایید و پرداخت نهایی</button>
+                    </form>
+                {% else %}
+                    <div style="padding: 10px; border-radius: 6px; background-color: rgba(231, 76, 60, 0.1); color: #e74c3c; font-size: 13px; font-weight: bold; margin-bottom: 20px; border: 1px solid rgba(231,76,60,0.2);">
+                        موجودی کافی نیست! کسر موجودی: {{ "{:,.0f}".format(reservation.total_amount - wallet.balance) }} تومان
+                    </div>
+                    
+                    <a href="{{ url_for('wallet') }}" class="btn" style="width: 100%; text-decoration: none; display: block; text-align: center; box-sizing: border-box; padding: 12px; font-size: 16px;">شارژ کیف پول و برگشت</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{ url_for('reservations') }}" style="color: var(--text-muted); font-size: 14px; text-decoration: none;">انصراف و بازگشت به رزروها</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}پنل مدیریت - TripBook{% endblock %}
+
+{% block page_title %}پنل مدیریت{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>داشبورد مدیریت سیستم</h2>
+</div>
+
+<!-- Quick System Stats -->
+<div class="info-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
+    <div class="info-card" style="padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+        <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">کل کاربران ثبت شده</h4>
+        <p style="margin: 8px 0 0 0; font-size: 24px; font-weight: 800; color: var(--text-color);">{{ stats.users_count }} نفر</p>
+    </div>
+
+    <div class="info-card" style="padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+        <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">سفرهای فعال برنامه‌ریزی شده</h4>
+        <p style="margin: 8px 0 0 0; font-size: 24px; font-weight: 800; color: var(--text-color);">{{ stats.trips_count }} سفر</p>
+    </div>
+
+    <div class="info-card" style="padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+        <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">بلیط‌های صادر شده</h4>
+        <p style="margin: 8px 0 0 0; font-size: 24px; font-weight: 800; color: var(--text-color);">{{ stats.tickets_count }} عدد</p>
+    </div>
+
+    <div class="info-card" style="padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+        <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">کل درآمد سامانه</h4>
+        <p style="margin: 8px 0 0 0; font-size: 24px; font-weight: 800; color: var(--primary-color);">{{ "{:,.0f}".format(stats.total_revenue) }} تومان</p>
+    </div>
+</div>
+
+<div class="two-column" style="margin-bottom: 24px;">
+    <!-- Create User Form (Admin task) -->
+    <section class="section">
+        <h3>تعریف کاربر جدید و تعیین دسترسی</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">مدیر می‌تواند کاربران جدید با سطح دسترسی دلخواه (مدیر یا مسافر) ایجاد کند.</p>
+
+        <form action="{{ url_for('admin_create_user') }}" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>نام</label>
+                    <input type="text" name="first_name" required style="text-align: right;">
+                </div>
+                <div class="form-group">
+                    <label>نام خانوادگی</label>
+                    <input type="text" name="last_name" required style="text-align: right;">
+                </div>
+                <div class="form-group">
+                    <label>کد ملی</label>
+                    <input type="text" name="national_code" required pattern="\d{10}">
+                </div>
+                <div class="form-group">
+                    <label>شماره تماس</label>
+                    <input type="text" name="phone" required pattern="09\d{9}">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>ایمیل</label>
+                    <input type="email" name="email" required style="text-align: left;">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>رمز عبور</label>
+                    <input type="password" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>تاریخ تولد</label>
+                    <input type="text" class="persian-date-input" name="birth_date" placeholder="۱۳۸۰/۰۱/۰۱" readonly required style="text-align: left;">
+                </div>
+                <div class="form-group">
+                    <label>جنسیت</label>
+                    <select name="gender" required style="text-align: right;">
+                        <option value="مرد">مرد</option>
+                        <option value="زن">زن</option>
+                        <option value="دیگر">ترجیح می‌دهم نگویم</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>وضعیت حساب</label>
+                    <select name="status" required style="text-align: right;">
+                        <option value="Active">فعال</option>
+                        <option value="Suspended">تعلیق شده</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>نقش / دسترسی</label>
+                    <select name="role" required style="text-align: right; font-weight: bold; color: var(--primary-color);">
+                        <option value="customer">مسافر (Customer)</option>
+                        <option value="admin">مدیر سیستم (Admin)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn" style="width: 100%; margin-top: 15px;">ثبت و ایجاد کاربر</button>
+        </form>
+    </section>
+
+    <!-- Backup, Restore and Report Actions -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- Backup & Restore -->
+        <section class="section">
+            <h3>پشتیبان‌گیری و بازیابی پایگاه داده</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">تهیه فایل پشتیبان SQL کامل از جداول و بازیابی آن در مواقع لزوم.</p>
+
+            <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+                <a href="{{ url_for('admin_backup') }}" class="btn" style="flex: 1; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; width: 18px; height: 18px;"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                    دانلود نسخه پشتیبان
+                </a>
+            </div>
+
+            <form action="{{ url_for('admin_restore') }}" method="POST" enctype="multipart/form-data" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>آپلود فایل پشتیبان (.sql)</label>
+                    <input type="file" name="backup_file" accept=".sql" required style="text-align: left; padding: 6px;">
+                </div>
+                <button type="submit" class="btn btn-secondary" onclick="return confirm('آیا مطمئن هستید؟ با بازیابی اطلاعات قبلی شما به صورت کامل بازنویسی خواهند شد.');" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; width: 18px; height: 18px;"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v-4h-4v4H7l5 5 5-5h-3z"/></svg>
+                    بازیابی نسخه پشتیبان
+                </button>
+            </form>
+        </section>
+
+        <!-- Company Sales Report -->
+        <section class="section">
+            <h3>گزارش مالی فروش شرکت‌ها (جدول موقت)</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">این گزارش با فراخوانی تابع SQL که از یک <strong>جدول موقت (Temp Table)</strong> بهره می‌برد تولید می‌گردد.</p>
+
+            <form action="{{ url_for('admin') }}" method="GET" style="display: flex; gap: 10px; align-items: flex-end;">
+                <div class="form-group" style="flex: 1;">
+                    <label>از تاریخ</label>
+                    <input type="text" class="persian-date-input" name="start_date" placeholder="۱۳۸۰/۰۱/۰۱" value="{{ request.args.get('start_date', '1405/01/01') }}" readonly>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>تا تاریخ</label>
+                    <input type="text" class="persian-date-input" name="end_date" placeholder="۱۴۱۰/۰۱/۰۱" value="{{ request.args.get('end_date', '1406/01/01') }}" readonly>
+                </div>
+                <button type="submit" class="btn" style="padding: 10px 16px; height: 42px;">گزارش</button>
+            </form>
+        </section>
+    </div>
+</div>
+
+<!-- Reporting Output Table -->
+{% if report_data is not none %}
+<section class="section" style="margin-bottom: 24px;">
+    <h3>خروجی گزارش فروش شرکت‌ها (بازه: {{ request.args.get('start_date') }} تا {{ request.args.get('end_date') }})</h3>
+    <div class="table-responsive" style="margin-top: 15px;">
+        <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: right;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); height: 45px;">
+                    <th>نام شرکت</th>
+                    <th>تعداد سفرهای انجام شده</th>
+                    <th>کل بلیط‌های فروخته شده</th>
+                    <th>کل درآمد حاصله</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in report_data %}
+                    <tr style="border-bottom: 1px solid var(--border-color); height: 50px;">
+                        <td><strong>{{ row.company_name }}</strong></td>
+                        <td>{{ row.total_trips }} سفر</td>
+                        <td>{{ row.tickets_sold }} عدد</td>
+                        <td style="font-weight: bold; color: var(--primary-color);">{{ "{:,.0f}".format(row.total_revenue) }} تومان</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<!-- Manage Tables (CRUD links for all 14 tables) -->
+<section class="section">
+    <h3>مدیریت جداول پایگاه داده (عملیات CRUD روی جداول)</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">از لیست زیر جدول مدنظر خود را انتخاب کنید تا عملیات درج، ویرایش، حذف و جستجوی چندفیلدی را روی داده‌ها انجام دهید.</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 15px;">
+        {% for tab in ['City', 'Station', 'Company', 'Vehicle', 'Route', 'Trip', 'Seat', 'Trip_Seat', 'Users', 'Wallet', 'Reservation', 'Ticket', 'Payment', 'Financial_Transaction'] %}
+            <a href="{{ url_for('admin_table', table_name=tab) }}" class="quick-card" style="padding: 14px; text-decoration: none; border-color: rgba(79, 70, 229, 0.15); transition: all 0.2s;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 700; color: var(--text-color);">جدول {{ tab }}</span>
+                    <span style="font-size: 12px; color: var(--primary-color); font-weight: bold;">ویرایش داده‌ها &larr;</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تریب‌بوک - سامانه هوشمند رزرو بلیط</title>
+    <script>
+        (function () {
+            var theme = localStorage.getItem("tripbook-theme") || "light";
+            var html = document.documentElement;
+            if (theme === "dark") {
+                html.classList.add("dark-mode");
+            } else {
+                html.classList.remove("dark-mode");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .landing-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .landing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            margin-bottom: 40px;
+        }
+        .landing-logo h2 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-color, #1e293b);
+            margin: 0;
+        }
+        .landing-logo span {
+            color: var(--primary-color, #4f46e5);
+        }
+        .landing-nav {
+            display: flex;
+            gap: 24px;
+        }
+        .landing-nav a {
+            text-decoration: none;
+            color: var(--text-muted, #64748b);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .landing-nav a:hover {
+            color: var(--primary-color, #4f46e5);
+        }
+        .hero-section {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(147, 51, 234, 0.05) 100%);
+            border-radius: 24px;
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(79, 70, 229, 0.1);
+        }
+        .hero-section h1 {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--text-color, #1e293b);
+            margin-bottom: 16px;
+        }
+        .hero-section p {
+            font-size: 18px;
+            color: var(--text-muted, #64748b);
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+            line-height: 1.8;
+        }
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 32px;
+            color: var(--text-color, #1e293b);
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+        @media (max-width: 768px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .info-box {
+            background-color: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .info-box h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--primary-color, #4f46e5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .info-box p {
+            color: var(--text-muted, #64748b);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        .creator-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 16px;
+            background-color: rgba(79, 70, 229, 0.03);
+            border-radius: 12px;
+            border: 1px dashed rgba(79, 70, 229, 0.15);
+        }
+        .creator-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color, #4f46e5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+        }
+        .steps-container {
+            margin-bottom: 60px;
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+        }
+        .step-card {
+            background-color: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+        }
+        .step-num {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color, #4f46e5);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 16px auto;
+        }
+        .step-card h4 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-color, #1e293b);
+        }
+        .step-card p {
+            font-size: 14px;
+            color: var(--text-muted, #64748b);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-container">
+        <!-- Landing Header -->
+        <header class="landing-header">
+            <div class="landing-logo">
+                <h2>Trip<span>Book</span></h2>
+            </div>
+            
+            <nav class="landing-nav">
+                <a href="#about-us">درباره ما</a>
+                <a href="#creators">سازندگان</a>
+                <a href="#guide">راهنمای استفاده</a>
+            </nav>
+
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="تغییر حالت نمایش">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 7 7 0 1 0 20 15.5Z"/>
+                    </svg>
+                </button>
+                <a href="{{ url_for('login') }}" class="btn">ورود به پنل</a>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1>سفری هوشمند و آسوده با تریب‌بوک</h1>
+            <p>تریب‌بوک سامانه نوین خرید آنلاین بلیط هواپیما، قطار و اتوبوس است. به راحتی مبدا و مقصد را جستجو کنید، صندلی خود را انتخاب نمایید و با کیف پول الکترونیکی با یک کلیک پرداخت کنید.</p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('login') }}" class="btn" style="padding: 12px 30px; font-size: 16px;">ورود به سامانه</a>
+                <a href="{{ url_for('register') }}" class="btn btn-secondary" style="padding: 12px 30px; font-size: 16px;">ثبت‌نام کاربر جدید</a>
+            </div>
+        </section>
+
+        <!-- About Us & Creators Section -->
+        <div class="about-grid">
+            <!-- About us -->
+            <section id="about-us" class="info-box">
+                <h3>
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: currentColor;"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm1-13h-2v2h2zm0 4h-2v6h2z"/></svg>
+                    درباره ما
+                </h3>
+                <p>
+                    سامانه تریب‌بوک با هدف یکپارچه‌سازی خدمات خرید بلیط انواع وسایل نقلیه مسافرتی (هوایی، ریلی و جاده‌ای) پیاده‌سازی شده است. 
+                    ما با بهره‌گیری از آخرین فناوری‌های وب و پایگاه داده‌های رابطه‌ای پرسرعت، بستری امن، بدون نقص و سریع را برای مسافران گرامی فراهم آورده‌ایم تا دغدغه‌ای بابت برنامه‌ریزی سفرهای خود نداشته باشند.
+                </p>
+                <p style="margin-top: 12px;">
+                    این سیستم با استفاده از تراکنش‌های کاملا اتمیک بانکی شبیه‌سازی شده، فرآیند رزرو صندلی و صدور آنی بلیط‌ها را بدون احتمال هرگونه رزرو همزمان یا تداخل (Double Booking) تضمین می‌نماید.
+                </p>
+            </section>
+
+            <!-- Creators -->
+            <section id="creators" class="info-box">
+                <h3>
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: currentColor;"><circle cx="12" cy="12" r="10"/><path d="M12 6a3 3 0 1 0 3 3 3 3 0 0 0-3-3zm0 12c-2.7 0-5.8 1.3-6 2h12c-.2-.7-3.3-2-6-2z"/></svg>
+                    تیم توسعه و سازندگان
+                </h3>
+                <p>تریب‌بوک توسط تیم مهندسی نرم‌افزار با تخصص در سیستم‌های مدیریت پایگاه داده طراحی و توسعه یافته است:</p>
+                
+                <div class="creator-card">
+                    <div class="creator-avatar">ع</div>
+                    <div>
+                        <strong style="display: block; color: var(--text-color);">عرفان هومان</strong>
+                    </div>
+                </div>
+                <div class="creator-card">
+                    <div class="creator-avatar">ع</div>
+                    <div>
+                        <strong style="display: block; color: var(--text-color);">اشکان فروغی</strong>
+                    </div>
+                </div>
+                <div class="creator-card">
+                    <div class="creator-avatar">ع</div>
+                    <div>
+                        <strong style="display: block; color: var(--text-color);">سارینا جزی</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Explanation of parts (User Guide) -->
+        <section id="guide" class="steps-container">
+            <h3 class="section-title">راهنمای تصویری و بخش‌های مختلف سامانه</h3>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">۱</div>
+                    <h4>جستجوی هوشمند</h4>
+                    <p>مبدا، مقصد، تاریخ حرکت و نوع وسیله نقلیه (اتوبوس، قطار، هواپیما) را انتخاب کرده و دکمه جستجو را بزنید.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">۲</div>
+                    <h4>انتخاب صندلی</h4>
+                    <p>از میان صندلی‌های فعال و خالی وسیله نقلیه، صندلی‌های مدنظرتان را علامت‌گذاری و رزرو موقت کنید.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">۳</div>
+                    <h4>پرداخت با کیف پول</h4>
+                    <p>با شارژ کیف پول خود، فاکتور صادر شده را به صورت آنی و امن پرداخت نمایید.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">۴</div>
+                    <h4>دریافت آنی بلیط</h4>
+                    <p>بلیط سفر با بارکد و شماره صندلی اختصاصی صادر گردیده و آماده چاپ یا نمایش خواهد بود.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="text-align: center; padding: 30px 0; border-top: 1px solid var(--border-color, #e2e8f0); color: var(--text-muted, #64748b); font-size: 14px;">
+            <p>کلیه حقوق برای سامانه تریب‌بوک محفوظ است. توسعه با پایگاه داده PostgreSQL و فریم‌ورک Flask</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

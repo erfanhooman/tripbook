@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}رزروهای من - TripBook{% endblock %}
+
+{% block page_title %}رزروهای من{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>رزروهای من</h2>
+</div>
+
+<section class="section">
+    {% if reservations %}
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: right;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border-color); height: 45px;">
+                        <th>شناسه رزرو</th>
+                        <th>سفر</th>
+                        <th>تاریخ رزرو</th>
+                        <th>مهلت پرداخت</th>
+                        <th>مبلغ کل</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in reservations %}
+                        <tr style="border-bottom: 1px solid var(--border-color); height: 60px;">
+                            <td>#{{ res.reservation_id }}</td>
+                            <td>
+                                <strong style="display: block;">{{ res.origin_city_name }} ← {{ res.destination_city_name }}</strong>
+                                <span style="font-size: 12px; color: var(--text-muted);">{{ res.company_name }} | {{ res.departure_datetime.strftime('%Y/%m/%d - %H:%M') }}</span>
+                            </td>
+                            <td>{{ res.reservation_datetime.strftime('%Y/%m/%d - %H:%M') }}</td>
+                            <td>
+                                {% if res.status == 'Pending' and res.expires_at %}
+                                    <span style="color: #f1c40f; font-weight: bold;">{{ res.expires_at.strftime('%Y/%m/%d - %H:%M') }}</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ "{:,.0f}".format(res.total_amount) }} تومان</td>
+                            <td>
+                                {% if res.status == 'Paid' %}
+                                    <span style="padding: 4px 10px; border-radius: 20px; background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; font-size: 13px; font-weight: bold;">پرداخت شده</span>
+                                {% elif res.status == 'Pending' %}
+                                    <span style="padding: 4px 10px; border-radius: 20px; background-color: rgba(241, 196, 15, 0.15); color: #f1c40f; font-size: 13px; font-weight: bold;">در انتظار پرداخت</span>
+                                {% else %}
+                                    <span style="padding: 4px 10px; border-radius: 20px; background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; font-size: 13px; font-weight: bold;">لغوشده</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    {% if res.status == 'Pending' %}
+                                        <a href="{{ url_for('checkout', reservation_id=res.reservation_id) }}" class="btn btn-small" style="text-decoration: none; padding: 6px 12px; font-size: 13px;">پرداخت</a>
+                                        <form action="{{ url_for('cancel_reservation') }}" method="POST" onsubmit="return confirm('آیا از لغو این رزرو اطمینان دارید؟');" style="display: inline;">
+                                            <input type="hidden" name="reservation_id" value="{{ res.reservation_id }}">
+                                            <button type="submit" class="btn btn-small btn-secondary" style="padding: 6px 12px; font-size: 13px; background-color: rgba(231,76,60,0.1); color: #e74c3c; border-color: rgba(231,76,60,0.2);">لغو رزرو</button>
+                                        </form>
+                                    {% elif res.status == 'Paid' %}
+                                        <a href="{{ url_for('tickets') }}" class="btn btn-small btn-secondary" style="text-decoration: none; padding: 6px 12px; font-size: 13px;">مشاهده بلیط‌ها</a>
+                                        <form action="{{ url_for('cancel_reservation') }}" method="POST" onsubmit="return confirm('توجه: لغو بلیط صادر شده مشمول استرداد به کیف پول خواهد بود. آیا مطمئن هستید؟');" style="display: inline;">
+                                            <input type="hidden" name="reservation_id" value="{{ res.reservation_id }}">
+                                            <button type="submit" class="btn btn-small btn-secondary" style="padding: 6px 12px; font-size: 13px; background-color: rgba(231,76,60,0.1); color: #e74c3c; border-color: rgba(231,76,60,0.2);">استرداد و لغو</button>
+                                        </form>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 13px;">بدون عملیات</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-result" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            شما هیچ رزرو فعالی در سیستم ندارید.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

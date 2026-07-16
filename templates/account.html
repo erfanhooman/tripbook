@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}حساب کاربری - TripBook{% endblock %}
+
+{% block page_title %}حساب کاربری{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2>پروفایل و تنظیمات کاربری</h2>
+</div>
+
+<div class="two-column">
+    <!-- Personal Information Form -->
+    <section class="section">
+        <h3>اطلاعات شخصی</h3>
+
+        <form action="{{ url_for('account_update') }}" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>نام</label>
+                    <input type="text" name="first_name" value="{{ user.first_name }}" required style="text-align: right;">
+                </div>
+
+                <div class="form-group">
+                    <label>نام خانوادگی</label>
+                    <input type="text" name="last_name" value="{{ user.last_name }}" required style="text-align: right;">
+                </div>
+
+                <div class="form-group">
+                    <label>کد ملی (غیر قابل تغییر)</label>
+                    <input type="text" value="{{ user.national_code }}" disabled style="text-align: left; opacity: 0.75;">
+                </div>
+
+                <div class="form-group">
+                    <label>شماره تماس</label>
+                    <input type="text" name="phone" value="{{ user.phone }}" required style="text-align: left;">
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>ایمیل</label>
+                    <input type="email" name="email" value="{{ user.email }}" required style="text-align: left;">
+                </div>
+
+                <div class="form-group">
+                    <label>تاریخ تولد</label>
+                    <input type="text" class="persian-date-input" name="birth_date" value="{{ user.birth_date or '' }}" readonly required style="text-align: left;">
+                </div>
+
+                <div class="form-group">
+                    <label>جنسیت</label>
+                    <select name="gender" style="text-align: right;" required>
+                        <option value="مرد" {% if user.gender == 'مرد' %}selected{% endif %}>مرد</option>
+                        <option value="زن" {% if user.gender == 'زن' %}selected{% endif %}>زن</option>
+                        <option value="دیگر" {% if user.gender == 'دیگر' %}selected{% endif %}>ترجیح می‌دهم نگویم</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 20px;">
+                <button type="submit" class="btn">ذخیره تغییرات</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Account Status Section -->
+    <section class="section">
+        <h3>وضعیت حساب</h3>
+
+        <div class="info-grid" style="grid-template-columns: 1fr; gap: 12px; margin-top: 15px;">
+            <div class="info-card" style="padding: 12px 18px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">وضعیت کاربر</h4>
+                <p style="margin: 5px 0 0 0; font-weight: bold; color: #2ecc71;">{{ 'فعال' if user.status == 'Active' else 'تعلیق شده' }}</p>
+            </div>
+
+            <div class="info-card" style="padding: 12px 18px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">تعداد کل رزروها</h4>
+                <p style="margin: 5px 0 0 0; font-weight: bold; color: var(--text-color);">{{ stats.reservations_count }}</p>
+            </div>
+
+            <div class="info-card" style="padding: 12px 18px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">بلیط‌های صادر شده</h4>
+                <p style="margin: 5px 0 0 0; font-weight: bold; color: var(--text-color);">{{ stats.tickets_count }}</p>
+            </div>
+
+            <div class="info-card" style="padding: 12px 18px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                <h4 style="margin: 0; font-size: 13px; color: var(--text-muted);">موجودی کیف پول</h4>
+                <p style="margin: 5px 0 0 0; font-weight: bold; color: var(--primary-color);">{{ "{:,.0f}".format(wallet.balance) }} تومان</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Password Update Section -->
+<section class="section" style="margin-top: 24px;">
+    <h3>تنظیمات امنیت و رمز عبور</h3>
+
+    <form action="{{ url_for('account_change_password') }}" method="POST">
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="form-group">
+                <label>رمز عبور فعلی</label>
+                <input type="password" name="current_password" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+                <label>رمز عبور جدید</label>
+                <input type="password" name="new_password" placeholder="••••••••" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label>تکرار رمز عبور جدید</label>
+                <input type="password" name="confirm_password" placeholder="••••••••" required minlength="6">
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 20px;">
+            <button type="submit" class="btn">تغییر رمز عبور</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

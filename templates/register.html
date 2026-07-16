@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت‌نام کاربر جدید - TripBook</title>
+    <script>
+        (function () {
+            var theme = localStorage.getItem("tripbook-theme") || "light";
+            var html = document.documentElement;
+            if (theme === "dark") {
+                html.classList.add("dark-mode");
+            } else {
+                html.classList.remove("dark-mode");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        input, select {
+            text-align: left;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: right;
+        }
+        @media (max-width: 500px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="login-page" style="padding: 40px 20px;">
+        <section class="login-card" style="max-width: 550px; width: 100%;">
+            <!-- Theme Toggle -->
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="تغییر حالت نمایش">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 7 7 0 1 0 20 15.5Z"/>
+                </svg>
+            </button>
+            
+            <div class="login-mark">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 17c4-7 8-7 12-10"/>
+                    <circle cx="6" cy="17" r="2.5"/>
+                    <circle cx="18" cy="7" r="2.5"/>
+                </svg>
+            </div>
+
+            <h1 style="margin-bottom: 5px;">ثبت‌نام در TripBook</h1>
+            <p style="text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">حساب کاربری مسافرتی خود را ایجاد کنید.</p>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div style="width: 100%; margin-bottom: 15px;">
+                  {% for category, message in messages %}
+                    <div style="padding: 10px; border-radius: 6px; font-size: 13px; text-align: right; {% if category == 'success' %}background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid #2ecc71;{% else %}background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid #e74c3c;{% endif %}">
+                      {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label style="text-align: right; display: block;">نام</label>
+                        <input style="text-align: right;" type="text" name="first_name" placeholder="علی" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="text-align: right; display: block;">نام خانوادگی</label>
+                        <input style="text-align: right;" type="text" name="last_name" placeholder="احمدی" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="text-align: right; display: block;">کد ملی</label>
+                        <input type="text" name="national_code" placeholder="0012345678" required pattern="\d{10}">
+                    </div>
+
+                    <div class="form-group">
+                        <label style="text-align: right; display: block;">شماره موبایل</label>
+                        <input type="text" name="phone" placeholder="09123456789" required pattern="09\d{9}">
+                    </div>
+
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label style="text-align: right; display: block;">ایمیل</label>
+                        <input type="email" name="email" placeholder="customer@example.com" required>
+                    </div>
+
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label style="text-align: right; display: block;">رمز عبور</label>
+                        <input type="password" name="password" placeholder="••••••••" required minlength="6">
+                    </div>
+
+                    <div class="form-group">
+                        <label style="text-align: right; display: block;">تاریخ تولد</label>
+                        <input type="text" class="persian-date-input" name="birth_date" placeholder="۱۳۸۴/۰۵/۱۲" readonly required>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="text-align: right; display: block;">جنسیت</label>
+                        <select name="gender" style="text-align: right;" required>
+                            <option value="مرد">مرد</option>
+                            <option value="زن">زن</option>
+                            <option value="دیگر">ترجیح می‌دهم نگویم</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="margin-top: 24px;">ایجاد حساب کاربری</button>
+                
+                <div style="text-align: center; margin-top: 16px; font-size: 14px;">
+                    <span style="color: var(--text-muted);">قبلاً ثبت‌نام کرده‌اید؟</span>
+                    <a href="{{ url_for('login') }}" style="color: var(--primary-color); font-weight: bold; text-decoration: none; margin-right: 5px;">وارد شوید</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

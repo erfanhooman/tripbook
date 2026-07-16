@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود به سامانه - TripBook</title>
+    <script>
+        (function () {
+            var theme = localStorage.getItem("tripbook-theme") || "light";
+            var html = document.documentElement;
+            if (theme === "dark") {
+                html.classList.add("dark-mode");
+            } else {
+                html.classList.remove("dark-mode");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        input, select {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card">
+            <!-- Theme Toggle -->
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="تغییر حالت نمایش">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 7 7 0 1 0 20 15.5Z"/>
+                </svg>
+            </button>
+            
+            <div class="login-mark">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 17c4-7 8-7 12-10"/>
+                    <circle cx="6" cy="17" r="2.5"/>
+                    <circle cx="18" cy="7" r="2.5"/>
+                </svg>
+            </div>
+
+            <h1 style="margin-bottom: 5px;">ورود به TripBook</h1>
+            <p style="text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">خوش آمدید! لطفاً اطلاعات کاربری خود را وارد کنید.</p>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div style="width: 100%; margin-bottom: 15px;">
+                  {% for category, message in messages %}
+                    <div style="padding: 10px; border-radius: 6px; font-size: 13px; text-align: right; {% if category == 'success' %}background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid #2ecc71;{% else %}background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid #e74c3c;{% endif %}">
+                      {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+                <div class="form-group">
+                    <label>ایمیل یا شماره موبایل</label>
+                    <input type="text" name="username" placeholder="customer@tripbook.com" required>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label>رمز عبور</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn" style="margin-top: 20px;">ورود</button>
+                
+                <div style="text-align: center; margin-top: 16px; font-size: 14px;">
+                    <span style="color: var(--text-muted);">حساب کاربری ندارید؟</span>
+                    <a href="{{ url_for('register') }}" style="color: var(--primary-color); font-weight: bold; text-decoration: none; margin-right: 5px;">ثبت‌نام کنید</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
